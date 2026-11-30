@@ -1,3 +1,4 @@
+import dns from "node:dns";
 import express from "express";
 import mongoose from "mongoose";
 import userRouter from "./routers/userRouter.js";
@@ -10,6 +11,9 @@ import reviewRouter from "./routers/reviewRouter.js"
 
 dotenv.config();
 
+// Use public DNS so the mongodb+srv lookup works on Railway
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
 
 const app = express();
 
@@ -19,7 +23,9 @@ mongoose.connect(mongodbURI).then(
     ()=>{
         console.log("connected to mongoDB")
     }
-)
+).catch((err)=>{
+    console.error("MongoDB connection error:", err.message)
+})
 app.use(cors())
 app.use(express.json())
 // call middleware 
@@ -43,4 +49,5 @@ app.use("/api/products", productRouter)
 app.use("/api/orders", orderRouter)
 app.use("/api/reviews", reviewRouter)
 
-app.listen(3000, ()=>{console.log("server is running on port 3000")});
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, ()=>{console.log(`server is running on port ${PORT}`)});
